@@ -1,0 +1,64 @@
+{
+  "best_model": "decision_tree",
+  "target": "quantity_sold",
+  "feature_columns": [
+    "product_id",
+    "unit_price",
+    "promotion_flag",
+    "holiday_flag",
+    "stock_in",
+    "damaged_stock",
+    "avg_lead_time_days",
+    "supplier_on_time_rate",
+    "avg_quantity_ordered",
+    "avg_quantity_received",
+    "stockout_rate",
+    "reorder_success_rate",
+    "day_of_week",
+    "month",
+    "quarter",
+    "is_weekend",
+    "day_of_year",
+    "sin_day_of_year",
+    "cos_day_of_year",
+    "demand_lag_1",
+    "demand_lag_7",
+    "demand_lag_14",
+    "demand_lag_30",
+    "demand_roll_mean_7",
+    "demand_roll_std_7",
+    "demand_roll_mean_14",
+    "demand_roll_std_14",
+    "demand_roll_mean_30",
+    "demand_roll_std_30",
+    "stock_in_lag_1",
+    "closing_stock_lag_1",
+    "damaged_stock_lag_1",
+    "net_stock_change_lag_1",
+    "stock_coverage_days",
+    "supplier_reliability"
+  ],
+  "metrics": {
+    "decision_tree": {
+      "mae": 0.0,
+      "rmse": 0.0,
+      "r2": 1.0,
+      "mape": 0.0
+    },
+    "random_forest": {
+      "mae": 0.0006613756613756591,
+      "rmse": 0.003752617294412802,
+      "r2": 0.9999945226743758,
+      "mape": 0.013104056437389653
+    },
+    "xgboost": {
+      "error": "'super' object has no attribute '__sklearn_tags__'"
+    },
+    "lstm": {
+      "mae": 1.2883418434196048,
+      "rmse": 1.499515895187091,
+      "r2": 0.12541473462944452,
+      "mape": 78.84550638772824
+    }
+  }
+}

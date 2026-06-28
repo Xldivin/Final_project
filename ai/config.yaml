@@ -1,0 +1,22 @@
+data:
+  raw_dir: data/raw
+  processed_dir: data/processed
+  demand_history: data/raw/demand_history.csv
+  stock_movement: data/raw/stock_movement.csv
+  supplier_lead_time: data/raw/supplier_lead_time.csv
+  reorder_outcomes: data/raw/reorder_outcomes.csv
+artifacts:
+  model_dir: artifacts/models
+  report_dir: artifacts/reports
+training:
+  target: quantity_sold
+  test_size: 0.2
+  random_state: 42
+  lags: [1, 7, 14, 30]
+  rolling_windows: [7, 14, 30]
+  lstm_sequence_length: 14
+recommendation:
+  service_level_z: 1.65
+  default_lead_time_days: 7
+  min_order_quantity: 1
+

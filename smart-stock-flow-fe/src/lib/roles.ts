@@ -7,8 +7,8 @@ export const ROLES = {
 export type RoleId = typeof ROLES[keyof typeof ROLES];
 
 export const roleHome: Record<RoleId, string> = {
-  [ROLES.ADMIN]: "/",
-  [ROLES.MANAGER]: "/",
+  [ROLES.ADMIN]: "/dashboard",
+  [ROLES.MANAGER]: "/dashboard",
   [ROLES.SUPPLIER]: "/suppliers",
 };
 

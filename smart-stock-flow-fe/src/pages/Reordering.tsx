@@ -56,7 +56,7 @@ const getStatusBadge = (status: string) => {
   }
 };
 
-const formatCurrency = (value: string | number) => `$${Number(value).toLocaleString(undefined, { maximumFractionDigits: 0 })}`;
+const formatCurrency = (value: string | number) => `RWF ${Number(value).toLocaleString(undefined, { maximumFractionDigits: 0 })}`;
 
 export default function Reordering() {
   const { user } = useAuth();

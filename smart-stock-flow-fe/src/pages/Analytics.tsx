@@ -9,6 +9,7 @@ import { AreaChart, Area, BarChart, Bar, LineChart, Line, XAxis, YAxis, Cartesia
 import { dashboardService } from "@/lib/dashboardService";
 import { inventoryService } from "@/lib/inventoryService";
 import { forecastingService } from "@/lib/forecastingService";
+import { CenteredLoader } from "@/components/ui/centered-loader";
 
 const COLORS = [
   "hsl(var(--primary))",
@@ -19,7 +20,7 @@ const COLORS = [
 ];
 
 const money = (value: number) =>
-  new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(value);
+  new Intl.NumberFormat("en-RW", { style: "currency", currency: "RWF", maximumFractionDigits: 0 }).format(value);
 
 const percent = (value: number) => `${Math.round(value)}%`;
 
@@ -103,6 +104,10 @@ export default function Analytics() {
 
   const isLoading = statsQuery.isLoading || inventoryQuery.isLoading || modelsQuery.isLoading;
 
+  if (isLoading) {
+    return <CenteredLoader label="Loading analytics data..." />;
+  }
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -125,8 +130,6 @@ export default function Analytics() {
           </Select>
         </div>
       </div>
-
-      {isLoading && <p className="text-sm text-muted-foreground">Loading analytics...</p>}
 
       <div className="grid gap-4 md:grid-cols-4">
         {kpiCards.map((kpi) => {

@@ -18,6 +18,7 @@ import { useAuth } from "@/lib/AuthContext";
 import { ROLES } from "@/lib/roles";
 import { supplierService, type Supplier } from "@/lib/supplierService";
 import { reorderService, type Reorder } from "@/lib/reorderService";
+import { CenteredLoader } from "@/components/ui/centered-loader";
 
 const numberValue = (value: number | string | null | undefined) => Number(value ?? 0);
 
@@ -46,7 +47,7 @@ const getRatingStars = (rating: number | string) => (
 const locationLabel = (supplier: Supplier) =>
   [supplier.city, supplier.country].filter(Boolean).join(", ") || "Not provided";
 
-const formatCurrency = (value: string | number) => `$${Number(value).toLocaleString(undefined, { maximumFractionDigits: 0 })}`;
+const formatCurrency = (value: string | number) => `RWF ${Number(value).toLocaleString(undefined, { maximumFractionDigits: 0 })}`;
 
 const getOrderStatusBadge = (status: string) => {
   switch (status) {
@@ -84,7 +85,6 @@ export default function Suppliers() {
   const [supplierForm, setSupplierForm] = useState({
     name: "",
     contact_person: "",
-    email: "",
     phone: "",
     address: "",
     city: "",
@@ -136,7 +136,7 @@ export default function Suppliers() {
     onSuccess: () => {
       toast.success("Supplier created");
       setAddSupplierOpen(false);
-      setSupplierForm({ name: "", contact_person: "", email: "", phone: "", address: "", city: "", country: "", status: "active" });
+      setSupplierForm({ name: "", contact_person: "", phone: "", address: "", city: "", country: "", status: "active" });
       queryClient.invalidateQueries({ queryKey: ["suppliers"] });
       queryClient.invalidateQueries({ queryKey: ["supplier-metrics"] });
     },
@@ -298,7 +298,7 @@ export default function Suppliers() {
             </CardHeader>
             <CardContent>
               {suppliersQuery.isLoading ? (
-                <p className="text-sm text-muted-foreground">Loading suppliers...</p>
+                <CenteredLoader label="Loading suppliers..." className="min-h-[260px]" />
               ) : suppliers.length === 0 ? (
                 <p className="text-sm text-muted-foreground">No suppliers found.</p>
               ) : (
@@ -334,7 +334,9 @@ export default function Suppliers() {
                         <TableCell>
                           <div className="space-y-1">
                             <p className="text-sm">{supplier.contact_person}</p>
-                            <p className="text-xs text-muted-foreground">{supplier.email}</p>
+                            <p className="text-xs text-muted-foreground">
+                              {supplier.email?.endsWith("@pending.local") ? "Linked when supplier user is created" : supplier.email}
+                            </p>
                           </div>
                         </TableCell>
                         <TableCell>
@@ -525,7 +527,6 @@ export default function Suppliers() {
             <div className="grid gap-4 md:grid-cols-2">
               <SupplierInput label="Company Name" value={supplierForm.name} onChange={(value) => setSupplierForm((form) => ({ ...form, name: value }))} required />
               <SupplierInput label="Contact Person" value={supplierForm.contact_person} onChange={(value) => setSupplierForm((form) => ({ ...form, contact_person: value }))} required />
-              <SupplierInput label="Email" type="email" value={supplierForm.email} onChange={(value) => setSupplierForm((form) => ({ ...form, email: value }))} required />
               <SupplierInput label="Phone" value={supplierForm.phone} onChange={(value) => setSupplierForm((form) => ({ ...form, phone: value }))} />
               <SupplierInput label="City" value={supplierForm.city} onChange={(value) => setSupplierForm((form) => ({ ...form, city: value }))} />
               <SupplierInput label="Country" value={supplierForm.country} onChange={(value) => setSupplierForm((form) => ({ ...form, country: value }))} />

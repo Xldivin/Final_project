@@ -11,6 +11,7 @@ import {
   Shield,
   History,
   Bell,
+  ShoppingCart,
   ChevronLeft,
   ChevronRight,
   Boxes,
@@ -22,7 +23,8 @@ import { useAuth } from "@/lib/AuthContext";
 import { ROLES, RoleId, canAccessRole } from "@/lib/roles";
 
 const navigationItems = [
-  { name: "Dashboard", href: "/", icon: LayoutDashboard, roles: [ROLES.ADMIN, ROLES.MANAGER, ROLES.SUPPLIER] },
+  { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard, roles: [ROLES.ADMIN, ROLES.MANAGER, ROLES.SUPPLIER] },
+  { name: "Point of Sale", href: "/pos", icon: ShoppingCart, roles: [ROLES.ADMIN, ROLES.MANAGER] },
   { name: "Inventory", href: "/inventory", icon: Package, roles: [ROLES.ADMIN, ROLES.MANAGER] },
   { name: "AI Forecasting", href: "/forecasting", icon: Brain, roles: [ROLES.ADMIN, ROLES.MANAGER] },
   { name: "Reordering", href: "/reordering", icon: RefreshCw, roles: [ROLES.ADMIN, ROLES.MANAGER] },
@@ -46,7 +48,7 @@ export function AppSidebar() {
   return (
     <aside
       className={cn(
-        "fixed left-0 top-0 z-40 h-screen bg-sidebar border-r border-sidebar-border transition-all duration-300 ease-in-out",
+        "fixed left-0 top-0 z-40 hidden h-screen bg-sidebar border-r border-sidebar-border transition-all duration-300 ease-in-out md:block",
         collapsed ? "w-16" : "w-64"
       )}
     >
@@ -112,18 +114,6 @@ export function AppSidebar() {
         })}
       </nav>
 
-      {/* Footer */}
-      {!collapsed && (
-        <div className="absolute bottom-4 left-4 right-4">
-          <div className="rounded-lg bg-sidebar-accent p-3 animate-fade-in">
-            <div className="flex items-center gap-2 mb-2">
-              <div className="h-2 w-2 rounded-full bg-success animate-pulse" />
-              <span className="text-xs font-medium text-sidebar-accent-foreground">System Healthy</span>
-            </div>
-            <p className="text-[10px] text-sidebar-foreground">All services running smoothly</p>
-          </div>
-        </div>
-      )}
     </aside>
   );
 }

@@ -17,8 +17,11 @@ import Analytics from "./pages/Analytics";
 import Reports from "./pages/Reports";
 import Users from "./pages/Users";
 import Historical from "./pages/Historical";
+import POS from "./pages/POS";
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
+import Landing from "./pages/Landing";
+import ForgotPassword from "./pages/ForgotPassword";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -39,9 +42,13 @@ const App = () => (
         <Sonner />
         <BrowserRouter>
           <Routes>
+            <Route path="/" element={<Landing />} />
+            <Route path="/landing" element={<Landing />} />
             <Route path="/login" element={<Login />} />
             <Route path="/signup" element={<Signup />} />
-            <Route path="/" element={<ProtectedRoute allowedRoles={supplierPages}><WithLayout><Dashboard /></WithLayout></ProtectedRoute>} />
+            <Route path="/forgot-password" element={<ForgotPassword />} />
+            <Route path="/dashboard" element={<ProtectedRoute allowedRoles={supplierPages}><WithLayout><Dashboard /></WithLayout></ProtectedRoute>} />
+            <Route path="/pos" element={<ProtectedRoute allowedRoles={adminManager}><WithLayout><POS /></WithLayout></ProtectedRoute>} />
             <Route path="/inventory" element={<ProtectedRoute allowedRoles={adminManager}><WithLayout><Inventory /></WithLayout></ProtectedRoute>} />
             <Route path="/forecasting" element={<ProtectedRoute allowedRoles={adminManager}><WithLayout><Forecasting /></WithLayout></ProtectedRoute>} />
             <Route path="/alerts" element={<ProtectedRoute allowedRoles={adminManager}><WithLayout><Alerts /></WithLayout></ProtectedRoute>} />

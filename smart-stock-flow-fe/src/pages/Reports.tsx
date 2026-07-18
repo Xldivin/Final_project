@@ -14,6 +14,7 @@ import { FileText, Download, Calendar, Clock, Mail, FileSpreadsheet, File, Setti
 import { useAuth } from "@/lib/AuthContext";
 import { ROLES } from "@/lib/roles";
 import { reportService, type Report } from "@/lib/reportService";
+import { CenteredLoader } from "@/components/ui/centered-loader";
 
 const getFormatIcon = (format: string) => {
   switch (format) {
@@ -50,6 +51,45 @@ const formatDate = (value?: string | null) => {
 
 const recipientCount = (report: Report) => report.recipients?.length ?? 0;
 
+const dateRangeOptions = [
+  { value: "all", label: "All time" },
+  { value: "30d", label: "Last 30 days" },
+  { value: "3m", label: "Last 3 months" },
+  { value: "6m", label: "Last 6 months" },
+  { value: "12m", label: "Last 12 months" },
+  { value: "previous_year", label: "Previous year" },
+];
+
+const statusOptions = [
+  { value: "all", label: "All statuses" },
+  { value: "completed", label: "Completed" },
+  { value: "pending", label: "Pending" },
+  { value: "running", label: "Running" },
+  { value: "failed", label: "Failed" },
+];
+
+const formatInputDate = (date: Date) => date.toISOString().slice(0, 10);
+
+const getDateRange = (range: string) => {
+  if (range === "all") return {};
+
+  const date = new Date();
+  if (range === "30d") date.setDate(date.getDate() - 30);
+  if (range === "3m") date.setMonth(date.getMonth() - 3);
+  if (range === "6m") date.setMonth(date.getMonth() - 6);
+  if (range === "12m") date.setFullYear(date.getFullYear() - 1);
+
+  if (range === "previous_year") {
+    const year = new Date().getFullYear() - 1;
+    return {
+      dateFrom: `${year}-01-01`,
+      dateTo: `${year}-12-31`,
+    };
+  }
+
+  return { dateFrom: formatInputDate(date) };
+};
+
 export default function Reports() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
@@ -61,13 +101,15 @@ export default function Reports() {
   const [scheduleReport, setScheduleReport] = useState<Report | null>(null);
   const [scheduleValue, setScheduleValue] = useState<Exclude<Report["schedule"], "manual">>("weekly");
   const [previewOpen, setPreviewOpen] = useState(false);
+  const [dateRange, setDateRange] = useState("all");
+  const [statusFilter, setStatusFilter] = useState("all");
 
   const isAdmin = user?.role_id === ROLES.ADMIN;
   const canScheduleReports = isAdmin;
 
   const reportsQuery = useQuery({
-    queryKey: ["reports"],
-    queryFn: reportService.list,
+    queryKey: ["reports", dateRange, statusFilter],
+    queryFn: () => reportService.list({ ...getDateRange(dateRange), status: statusFilter, perPage: 20 }),
   });
 
   const scheduledQuery = useQuery({
@@ -133,6 +175,7 @@ export default function Reports() {
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
+    queryClient.invalidateQueries({ queryKey: ["user-activity"] });
     toast.success("Report downloaded");
   };
 
@@ -215,12 +258,35 @@ export default function Reports() {
                   <CardTitle>Generated Reports</CardTitle>
                   <CardDescription>View and generate reports from backend data</CardDescription>
                 </div>
-                <Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search reports..." className="w-64" />
+                <div className="flex flex-col gap-2 sm:flex-row">
+                  <Select value={dateRange} onValueChange={setDateRange}>
+                    <SelectTrigger className="w-full sm:w-44">
+                      <Calendar className="mr-2 h-4 w-4" />
+                      <SelectValue placeholder="Date range" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {dateRangeOptions.map((option) => (
+                        <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <Select value={statusFilter} onValueChange={setStatusFilter}>
+                    <SelectTrigger className="w-full sm:w-40">
+                      <SelectValue placeholder="Status" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {statusOptions.map((option) => (
+                        <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search reports..." className="w-full sm:w-64" />
+                </div>
               </div>
             </CardHeader>
             <CardContent>
               {reportsQuery.isLoading ? (
-                <p className="text-sm text-muted-foreground">Loading reports...</p>
+                <CenteredLoader label="Loading reports..." className="min-h-[260px]" />
               ) : filteredReports.length === 0 ? (
                 <p className="text-sm text-muted-foreground">No reports found.</p>
               ) : (

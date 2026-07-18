@@ -11,6 +11,7 @@ use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\PosController;
 
 /*
 |--------------------------------------------------------------------------
@@ -31,6 +32,8 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 Route::prefix('auth')->group(function () {
     Route::post('/signup', [AuthController::class, 'signup']);
     Route::post('/login', [AuthController::class, 'login']);
+    Route::post('/forgot-password', [AuthController::class, 'forgotPassword']);
+    Route::post('/reset-password', [AuthController::class, 'resetPassword']);
     Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth:sanctum');
     Route::post('/refresh', [AuthController::class, 'refresh'])->middleware('auth:sanctum');
     Route::get('/me', [AuthController::class, 'me'])->middleware('auth:sanctum');
@@ -161,6 +164,12 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/charts/inventory-trends', [DashboardController::class, 'inventoryTrends']);
         Route::get('/charts/sales-forecast', [DashboardController::class, 'salesForecast']);
         Route::get('/recent-activity', [DashboardController::class, 'recentActivity']);
+    });
+
+    // Point of Sale Routes
+    Route::prefix('pos')->group(function () {
+        Route::get('/transactions', [PosController::class, 'index']);
+        Route::post('/checkout', [PosController::class, 'checkout']);
     });
 
 });

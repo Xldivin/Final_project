@@ -26,7 +26,16 @@ export interface ReportTemplate {
 }
 
 export const reportService = {
-  list: () => apiClient.get<PaginatedResponse<Report>>("/reports?per_page=20"),
+  list: (params: { dateFrom?: string; dateTo?: string; status?: string; perPage?: number } = {}) => {
+    const query = new URLSearchParams();
+
+    query.set("per_page", String(params.perPage ?? 20));
+    if (params.dateFrom) query.set("date_from", params.dateFrom);
+    if (params.dateTo) query.set("date_to", params.dateTo);
+    if (params.status && params.status !== "all") query.set("status", params.status);
+
+    return apiClient.get<PaginatedResponse<Report>>(`/reports?${query.toString()}`);
+  },
   templates: () => apiClient.get<ReportTemplate[]>("/reports/templates"),
   scheduled: () => apiClient.get<Report[]>("/reports/scheduled"),
   generate: (type: Report["type"], name?: string, format: Report["format"] = "pdf") =>

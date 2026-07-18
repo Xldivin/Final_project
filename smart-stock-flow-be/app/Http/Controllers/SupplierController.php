@@ -63,7 +63,7 @@ class SupplierController extends Controller
         $validator = Validator::make($request->all(), [
             'name' => 'required|string|max:255',
             'contact_person' => 'required|string|max:255',
-            'email' => 'required|email|unique:suppliers',
+            'email' => 'nullable|email|unique:suppliers',
             'phone' => 'nullable|string|max:20',
             'address' => 'nullable|string',
             'city' => 'nullable|string|max:255',
@@ -78,7 +78,10 @@ class SupplierController extends Controller
             ], 422);
         }
 
-        $supplier = Supplier::create($request->all());
+        $data = $validator->validated();
+        $data['email'] = $data['email'] ?? $this->generatePendingEmail($data['name']);
+
+        $supplier = Supplier::create($data);
 
         return response()->json([
             'message' => 'Supplier created successfully',
@@ -307,5 +310,16 @@ class SupplierController extends Controller
         if ($this->isSupplierUser() && (int) $supplierId !== $this->currentSupplierId()) {
             abort(403, 'You can only access your own supplier account.');
         }
+    }
+
+    private function generatePendingEmail(string $supplierName): string
+    {
+        $slug = str($supplierName)->slug('-')->limit(40, '')->toString() ?: 'supplier';
+
+        do {
+            $email = "{$slug}-" . strtolower(str()->random(6)) . '@pending.local';
+        } while (Supplier::where('email', $email)->exists());
+
+        return $email;
     }
 }

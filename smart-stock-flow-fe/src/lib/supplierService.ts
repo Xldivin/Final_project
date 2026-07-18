@@ -36,7 +36,7 @@ export interface SupplierMetrics {
 export type CreateSupplierPayload = {
   name: string;
   contact_person: string;
-  email: string;
+  email?: string;
   phone?: string;
   address?: string;
   city?: string;

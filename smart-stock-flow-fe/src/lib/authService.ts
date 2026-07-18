@@ -76,6 +76,24 @@ export const authService = {
     return apiClient.post('/auth/refresh', {});
   },
 
+  async forgotPassword(email: string): Promise<{ message: string; reset_token?: string | null }> {
+    return apiClient.post('/auth/forgot-password', { email });
+  },
+
+  async resetPassword(
+    email: string,
+    token: string,
+    password: string,
+    passwordConfirmation: string
+  ): Promise<{ message: string }> {
+    return apiClient.post('/auth/reset-password', {
+      email,
+      token,
+      password,
+      password_confirmation: passwordConfirmation,
+    });
+  },
+
   saveToken(token: string): void {
     localStorage.setItem('auth_token', token);
   },

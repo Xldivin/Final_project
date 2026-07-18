@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Report;
+use App\Models\ActivityLog;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Storage;
@@ -19,6 +20,14 @@ class ReportController extends Controller
 
         if ($request->has('status')) {
             $query->where('status', $request->status);
+        }
+
+        if ($request->has('date_from')) {
+            $query->whereDate('created_at', '>=', $request->date_from);
+        }
+
+        if ($request->has('date_to')) {
+            $query->whereDate('created_at', '<=', $request->date_to);
         }
 
         $reports = $query->orderBy('created_at', 'desc')
@@ -324,7 +333,25 @@ class ReportController extends Controller
             $report->refresh();
         }
 
-        return Storage::download($report->file_path, $report->name . '.' . $report->format);
+        ActivityLog::create([
+            'user_id' => auth()->id(),
+            'action' => 'report_downloaded',
+            'model_type' => Report::class,
+            'model_id' => $report->id,
+            'description' => auth()->user()?->name . " downloaded {$report->name}.",
+            'new_values' => [
+                'report_name' => $report->name,
+                'type' => $report->type,
+                'format' => $report->format,
+                'file_path' => $report->file_path,
+            ],
+            'ip_address' => request()->ip(),
+            'user_agent' => request()->userAgent(),
+        ]);
+
+        $extension = $report->format === 'excel' ? 'xlsx' : $report->format;
+
+        return Storage::download($report->file_path, $report->name . '.' . $extension);
     }
 
     private function calculateNextRun($schedule)

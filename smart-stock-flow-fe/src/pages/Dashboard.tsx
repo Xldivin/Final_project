@@ -9,12 +9,12 @@ import { QuickActions } from "@/components/dashboard/QuickActions";
 import { useAuth } from "@/lib/AuthContext";
 import { ROLES } from "@/lib/roles";
 import { dashboardService } from "@/lib/dashboardService";
-import { Card, CardContent } from "@/components/ui/card";
+import { CenteredLoader } from "@/components/ui/centered-loader";
 
 const formatCurrency = (value: number) =>
   new Intl.NumberFormat("en", {
     style: "currency",
-    currency: "USD",
+    currency: "RWF",
     maximumFractionDigits: 0,
   }).format(value);
 
@@ -74,15 +74,7 @@ export default function Dashboard() {
   const forecastData = formatForecastData(forecastQuery.data?.labels, forecastQuery.data?.datasets?.[0]?.data);
 
   if (isLoading) {
-    return (
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        {Array.from({ length: 4 }).map((_, index) => (
-          <Card key={index}>
-            <CardContent className="h-32 animate-pulse bg-muted/40" />
-          </Card>
-        ))}
-      </div>
-    );
+    return <CenteredLoader label="Loading dashboard data..." />;
   }
 
   return (

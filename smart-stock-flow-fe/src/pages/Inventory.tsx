@@ -49,6 +49,7 @@ import { useAuth } from "@/lib/AuthContext";
 import { ROLES } from "@/lib/roles";
 import { InventoryItem, inventoryService } from "@/lib/inventoryService";
 import { useToast } from "@/hooks/use-toast";
+import { CenteredLoader } from "@/components/ui/centered-loader";
 
 const getStatus = (stock: number, threshold: number) => {
   const ratio = threshold > 0 ? stock / threshold : 1;
@@ -75,6 +76,7 @@ const getSold30Days = (item: InventoryItem) => item.metadata?.sold_30_days ?? 0;
 export default function Inventory() {
   const [searchQuery, setSearchQuery] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("all");
+  const [statusFilter, setStatusFilter] = useState("all");
   const [addProductOpen, setAddProductOpen] = useState(false);
   const [productForm, setProductForm] = useState({
     name: "",
@@ -83,7 +85,6 @@ export default function Inventory() {
     threshold: "",
     price: "",
     trend: "stable" as InventoryItem["trend"],
-    sold_30_days: "",
   });
   const { user } = useAuth();
   const { toast } = useToast();
@@ -92,8 +93,8 @@ export default function Inventory() {
   const canViewFinancials = canManageInventory;
 
   const inventoryQuery = useQuery({
-    queryKey: ["inventory", searchQuery, categoryFilter],
-    queryFn: () => inventoryService.list({ search: searchQuery, category: categoryFilter, perPage: 50 }),
+    queryKey: ["inventory", searchQuery, categoryFilter, statusFilter],
+    queryFn: () => inventoryService.list({ search: searchQuery, category: categoryFilter, status: statusFilter, perPage: 50 }),
   });
 
   const deleteMutation = useMutation({
@@ -115,13 +116,13 @@ export default function Inventory() {
       threshold: Number(productForm.threshold),
       price: Number(productForm.price),
       trend: productForm.trend,
-      metadata: { sold_30_days: Number(productForm.sold_30_days || 0) },
+      metadata: { sold_30_days: 0 },
     }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["inventory"] });
       toast({ title: "Product added", description: "Inventory item created successfully." });
       setAddProductOpen(false);
-      setProductForm({ name: "", category: "", stock: "", threshold: "", price: "", trend: "stable", sold_30_days: "" });
+      setProductForm({ name: "", category: "", stock: "", threshold: "", price: "", trend: "stable" });
     },
     onError: () => {
       toast({ title: "Create failed", description: "Could not add product.", variant: "destructive" });
@@ -133,6 +134,10 @@ export default function Inventory() {
   const totalSold = inventoryData.reduce((total, item) => total + getSold30Days(item), 0);
   const salesRevenue = inventoryData.reduce((total, item) => total + getSold30Days(item) * Number(item.price), 0);
   const criticalCount = inventoryData.filter((item) => getStatus(item.stock, item.threshold) === "critical").length;
+
+  if (inventoryQuery.isLoading) {
+    return <CenteredLoader label="Loading inventory data..." />;
+  }
 
   const handleExport = async () => {
     const response = await inventoryService.export();
@@ -208,7 +213,7 @@ export default function Inventory() {
                 </div>
                 <div>
                   <p className="text-sm text-muted-foreground">Sales Revenue (30d)</p>
-                  <p className="text-2xl font-bold">${Math.round(salesRevenue / 1000)}k</p>
+                  <p className="text-2xl font-bold">RWF {Math.round(salesRevenue / 1000)}k</p>
                 </div>
               </div>
             </CardContent>
@@ -252,6 +257,18 @@ export default function Inventory() {
                   {categories.map((category) => (
                     <SelectItem key={category} value={category}>{category}</SelectItem>
                   ))}
+                </SelectContent>
+              </Select>
+              <Select value={statusFilter} onValueChange={setStatusFilter}>
+                <SelectTrigger className="w-[180px]">
+                  <Filter className="mr-2 h-4 w-4" />
+                  <SelectValue placeholder="Stock Status" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Status</SelectItem>
+                  <SelectItem value="critical">Critical</SelectItem>
+                  <SelectItem value="low">Low Stock</SelectItem>
+                  <SelectItem value="optimal">Optimal</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -311,7 +328,7 @@ export default function Inventory() {
                       </div>
                     </TableCell>
                     <TableCell className="text-right font-medium">{getSold30Days(item)}</TableCell>
-                    {canViewFinancials && <TableCell className="text-right font-medium">${Number(item.price).toFixed(2)}</TableCell>}
+                    {canViewFinancials && <TableCell className="text-right font-medium">RWF {Number(item.price).toLocaleString()}</TableCell>}
                     <TableCell>
                       {item.trend === "up" && <TrendingUp className="h-4 w-4 text-success" />}
                       {item.trend === "down" && <TrendingDown className="h-4 w-4 text-destructive" />}
@@ -404,10 +421,6 @@ export default function Inventory() {
               <div className="space-y-2">
                 <Label>Price</Label>
                 <Input type="number" min="0" step="0.01" value={productForm.price} onChange={(event) => setProductForm((form) => ({ ...form, price: event.target.value }))} required />
-              </div>
-              <div className="space-y-2">
-                <Label>Sold 30 Days</Label>
-                <Input type="number" min="0" value={productForm.sold_30_days} onChange={(event) => setProductForm((form) => ({ ...form, sold_30_days: event.target.value }))} />
               </div>
             </div>
             <DialogFooter>

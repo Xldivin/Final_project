@@ -30,7 +30,7 @@ class InventoryController extends Controller
         if ($request->has('status')) {
             switch ($request->status) {
                 case 'low':
-                    $query->whereRaw('stock <= threshold * 1.0');
+                    $query->whereRaw('stock <= threshold AND stock > threshold * 0.5');
                     break;
                 case 'critical':
                     $query->whereRaw('stock <= threshold * 0.5');

@@ -17,9 +17,9 @@ const actions = [
   { icon: Plus, label: "Add Product", description: "Create new inventory item", href: "/inventory", roles: [ROLES.ADMIN, ROLES.MANAGER] },
   { icon: Upload, label: "Bulk Import", description: "Import CSV/Excel data", href: "/inventory", roles: [ROLES.ADMIN, ROLES.MANAGER] },
   { icon: Brain, label: "Run Forecast", description: "Trigger AI prediction", href: "/forecasting", roles: [ROLES.ADMIN, ROLES.MANAGER] },
-  { icon: ShoppingCart, label: "Create Order", description: "New purchase order", href: "/reordering", roles: [ROLES.ADMIN, ROLES.MANAGER] },
+  { icon: ShoppingCart, label: "Open POS", description: "Sell products now", href: "/pos", roles: [ROLES.ADMIN, ROLES.MANAGER] },
+  { icon: RefreshCw, label: "Create Order", description: "New purchase order", href: "/reordering", roles: [ROLES.ADMIN, ROLES.MANAGER] },
   { icon: FileDown, label: "Export Report", description: "Download analytics", href: "/reports", roles: [ROLES.ADMIN, ROLES.MANAGER] },
-  { icon: RefreshCw, label: "Sync Data", description: "Refresh all sources", href: "/", roles: [ROLES.ADMIN, ROLES.MANAGER] },
 ];
 
 export function QuickActions({ roleId }: { roleId?: number }) {

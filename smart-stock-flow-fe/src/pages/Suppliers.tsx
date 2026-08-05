@@ -308,7 +308,6 @@ export default function Suppliers() {
                       <TableHead>Supplier</TableHead>
                       <TableHead>Contact</TableHead>
                       <TableHead>Location</TableHead>
-                      <TableHead>Rating</TableHead>
                       <TableHead>On-Time %</TableHead>
                       <TableHead>Active Orders</TableHead>
                       <TableHead>Status</TableHead>
@@ -345,7 +344,6 @@ export default function Suppliers() {
                             {locationLabel(supplier)}
                           </div>
                         </TableCell>
-                        <TableCell>{getRatingStars(supplier.rating)}</TableCell>
                         <TableCell>
                           <div className="flex items-center gap-2">
                             <Progress value={numberValue(supplier.on_time_delivery)} className="w-16 h-2" />

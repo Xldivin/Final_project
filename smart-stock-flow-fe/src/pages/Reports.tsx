@@ -58,6 +58,7 @@ const dateRangeOptions = [
   { value: "6m", label: "Last 6 months" },
   { value: "12m", label: "Last 12 months" },
   { value: "previous_year", label: "Previous year" },
+  { value: "custom", label: "Custom range" },
 ];
 
 const statusOptions = [
@@ -70,8 +71,9 @@ const statusOptions = [
 
 const formatInputDate = (date: Date) => date.toISOString().slice(0, 10);
 
-const getDateRange = (range: string) => {
+const getDateRange = (range: string, customFrom?: string, customTo?: string) => {
   if (range === "all") return {};
+  if (range === "custom") return { dateFrom: customFrom || undefined, dateTo: customTo || undefined };
 
   const date = new Date();
   if (range === "30d") date.setDate(date.getDate() - 30);
@@ -103,13 +105,15 @@ export default function Reports() {
   const [previewOpen, setPreviewOpen] = useState(false);
   const [dateRange, setDateRange] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [customDateFrom, setCustomDateFrom] = useState("");
+  const [customDateTo, setCustomDateTo] = useState("");
 
   const isAdmin = user?.role_id === ROLES.ADMIN;
   const canScheduleReports = isAdmin;
 
   const reportsQuery = useQuery({
-    queryKey: ["reports", dateRange, statusFilter],
-    queryFn: () => reportService.list({ ...getDateRange(dateRange), status: statusFilter, perPage: 20 }),
+    queryKey: ["reports", dateRange, customDateFrom, customDateTo, statusFilter],
+    queryFn: () => reportService.list({ ...getDateRange(dateRange, customDateFrom, customDateTo), status: statusFilter, perPage: 20 }),
   });
 
   const scheduledQuery = useQuery({
@@ -258,7 +262,7 @@ export default function Reports() {
                   <CardTitle>Generated Reports</CardTitle>
                   <CardDescription>View and generate reports from backend data</CardDescription>
                 </div>
-                <div className="flex flex-col gap-2 sm:flex-row">
+                <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:justify-end">
                   <Select value={dateRange} onValueChange={setDateRange}>
                     <SelectTrigger className="w-full sm:w-44">
                       <Calendar className="mr-2 h-4 w-4" />
@@ -270,6 +274,24 @@ export default function Reports() {
                       ))}
                     </SelectContent>
                   </Select>
+                  {dateRange === "custom" && (
+                    <>
+                      <Input
+                        type="date"
+                        value={customDateFrom}
+                        onChange={(event) => setCustomDateFrom(event.target.value)}
+                        className="w-full sm:w-40"
+                        aria-label="Report start date"
+                      />
+                      <Input
+                        type="date"
+                        value={customDateTo}
+                        onChange={(event) => setCustomDateTo(event.target.value)}
+                        className="w-full sm:w-40"
+                        aria-label="Report end date"
+                      />
+                    </>
+                  )}
                   <Select value={statusFilter} onValueChange={setStatusFilter}>
                     <SelectTrigger className="w-full sm:w-40">
                       <SelectValue placeholder="Status" />

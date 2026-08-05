@@ -78,7 +78,17 @@ export default function Inventory() {
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
   const [addProductOpen, setAddProductOpen] = useState(false);
+  const [viewProduct, setViewProduct] = useState<InventoryItem | null>(null);
+  const [editProduct, setEditProduct] = useState<InventoryItem | null>(null);
   const [productForm, setProductForm] = useState({
+    name: "",
+    category: "",
+    stock: "",
+    threshold: "",
+    price: "",
+    trend: "stable" as InventoryItem["trend"],
+  });
+  const [editForm, setEditForm] = useState({
     name: "",
     category: "",
     stock: "",
@@ -129,6 +139,26 @@ export default function Inventory() {
     },
   });
 
+  const updateMutation = useMutation({
+    mutationFn: () => inventoryService.update(editProduct!.id, {
+      name: editForm.name,
+      category: editForm.category,
+      stock: Number(editForm.stock),
+      threshold: Number(editForm.threshold),
+      price: Number(editForm.price),
+      trend: editForm.trend,
+      metadata: editProduct?.metadata ?? { sold_30_days: 0 },
+    }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["inventory"] });
+      toast({ title: "Product updated", description: "Inventory item updated successfully." });
+      setEditProduct(null);
+    },
+    onError: () => {
+      toast({ title: "Update failed", description: "Could not update product.", variant: "destructive" });
+    },
+  });
+
   const inventoryData = inventoryQuery.data?.data ?? [];
   const categories = [...new Set(inventoryData.map((item) => item.category))];
   const totalSold = inventoryData.reduce((total, item) => total + getSold30Days(item), 0);
@@ -154,6 +184,18 @@ export default function Inventory() {
     link.download = "inventory-products.csv";
     link.click();
     URL.revokeObjectURL(url);
+  };
+
+  const openEditProduct = (item: InventoryItem) => {
+    setEditProduct(item);
+    setEditForm({
+      name: item.name,
+      category: item.category,
+      stock: String(item.stock),
+      threshold: String(item.threshold),
+      price: String(item.price),
+      trend: item.trend,
+    });
   };
 
   return (
@@ -345,13 +387,13 @@ export default function Inventory() {
                         <DropdownMenuContent align="end">
                           <DropdownMenuLabel>Actions</DropdownMenuLabel>
                           <DropdownMenuSeparator />
-                          <DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => setViewProduct(item)}>
                             <Eye className="mr-2 h-4 w-4" />
                             View Details
                           </DropdownMenuItem>
                           {canManageInventory && (
                             <>
-                              <DropdownMenuItem>
+                              <DropdownMenuItem onClick={() => openEditProduct(item)}>
                                 <Edit className="mr-2 h-4 w-4" />
                                 Edit Product
                               </DropdownMenuItem>
@@ -430,6 +472,94 @@ export default function Inventory() {
           </form>
         </DialogContent>
       </Dialog>
+
+      <Dialog open={!!viewProduct} onOpenChange={(open) => !open && setViewProduct(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Product Details</DialogTitle>
+            <DialogDescription>{viewProduct?.sku} - {viewProduct?.name}</DialogDescription>
+          </DialogHeader>
+          {viewProduct && (
+            <div className="grid gap-3 md:grid-cols-2">
+              <InventoryDetail label="SKU" value={viewProduct.sku} />
+              <InventoryDetail label="Name" value={viewProduct.name} />
+              <InventoryDetail label="Category" value={viewProduct.category} />
+              <InventoryDetail label="Stock" value={String(viewProduct.stock)} />
+              <InventoryDetail label="Threshold" value={String(viewProduct.threshold)} />
+              <InventoryDetail label="Price" value={`RWF ${Number(viewProduct.price).toLocaleString()}`} />
+              <InventoryDetail label="Sold 30 Days" value={String(getSold30Days(viewProduct))} />
+              <InventoryDetail label="Status" value={getStatus(viewProduct.stock, viewProduct.threshold)} />
+              <InventoryDetail label="Trend" value={viewProduct.trend} />
+              <InventoryDetail label="Last Updated" value={new Date(viewProduct.updated_at).toLocaleString()} />
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={!!editProduct} onOpenChange={(open) => !open && setEditProduct(null)}>
+        <DialogContent className="sm:max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Edit Product</DialogTitle>
+            <DialogDescription>Update {editProduct?.sku} in the backend inventory.</DialogDescription>
+          </DialogHeader>
+          <form
+            className="space-y-4"
+            onSubmit={(event) => {
+              event.preventDefault();
+              updateMutation.mutate();
+            }}
+          >
+            <div className="grid gap-4 md:grid-cols-2">
+              <div className="space-y-2">
+                <Label>Name</Label>
+                <Input value={editForm.name} onChange={(event) => setEditForm((form) => ({ ...form, name: event.target.value }))} required />
+              </div>
+              <div className="space-y-2">
+                <Label>Category</Label>
+                <Input value={editForm.category} onChange={(event) => setEditForm((form) => ({ ...form, category: event.target.value }))} required />
+              </div>
+              <div className="space-y-2">
+                <Label>Trend</Label>
+                <Select value={editForm.trend} onValueChange={(value) => setEditForm((form) => ({ ...form, trend: value as InventoryItem["trend"] }))}>
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="stable">Stable</SelectItem>
+                    <SelectItem value="up">Up</SelectItem>
+                    <SelectItem value="down">Down</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-2">
+                <Label>Stock</Label>
+                <Input type="number" min="0" value={editForm.stock} onChange={(event) => setEditForm((form) => ({ ...form, stock: event.target.value }))} required />
+              </div>
+              <div className="space-y-2">
+                <Label>Threshold</Label>
+                <Input type="number" min="0" value={editForm.threshold} onChange={(event) => setEditForm((form) => ({ ...form, threshold: event.target.value }))} required />
+              </div>
+              <div className="space-y-2">
+                <Label>Price</Label>
+                <Input type="number" min="0" step="0.01" value={editForm.price} onChange={(event) => setEditForm((form) => ({ ...form, price: event.target.value }))} required />
+              </div>
+            </div>
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={() => setEditProduct(null)}>Cancel</Button>
+              <Button type="submit" disabled={updateMutation.isPending || !editProduct}>Save Changes</Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
+
+function InventoryDetail({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="rounded-lg border p-3">
+      <p className="text-xs text-muted-foreground">{label}</p>
+      <p className="mt-1 text-sm font-medium capitalize">{value}</p>
     </div>
   );
 }
